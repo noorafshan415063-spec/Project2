@@ -41,13 +41,28 @@
 
     setInterval(gameLoop, 20);
 
-    document.addEventListener("keydown", function (e) {
-        if (e.code === "Space" || e.code === "ArrowUp") {
-            gameStarted = true;
-            message.style.display = "none";
-            velocity = jumpPower;
-        }
-    });
+     function jumpBird() {
+    gameStarted = true;
+    message.style.display = "none";
+    velocity = jumpPower;
+}
+
+
+    setInterval(gameLoop, 20);
+
+   document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        jumpBird();
+    }
+});
+document.addEventListener("click", function () {
+    jumpBird();
+});
+document.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    jumpBird();
+});
 
     function createPipe() {
         if (!gameStarted) return;
