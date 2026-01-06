@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flappy Bird</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div id="game">
+    <div id="bird"><i class="fa-solid fa-fish"></i></div>
+    <div id="score">0</div>
+    <div id="message">Press SPACE to start</div>
+</div>
+
+<script>
+    const bird = document.getElementById("bird");
+    const game = document.getElementById("game");
+    const scoreText = document.getElementById("score");
+    const message = document.getElementById("message");
+
+    let birdTop = window.innerHeight / 2;
+    let velocity = 0;
+    let gravity = 0.6;
+    let jumpPower = -10;
+    let gameStarted = false;
+    let score = 0;
+
+    function gameLoop() {
+        if (!gameStarted) return;
+
+        velocity += gravity;
+        birdTop += velocity;
+        bird.style.top = birdTop + "px";
+
+        // ground & sky collision
+        if (birdTop <= 0 || birdTop >= window.innerHeight - 40) {
+            gameOver();
+        }
+    }
+
+    setInterval(gameLoop, 20);
+
+    document.addEventListener("keydown", function (e) {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+            gameStarted = true;
+            message.style.display = "none";
+            velocity = jumpPower;
+        }
+    });
+
+    function createPipe() {
+        if (!gameStarted) return;
+
+        const pipeTop = document.createElement("div");
+        const pipeBottom = document.createElement("div");
+
+        let gap = 160;
+        let pipeHeight = Math.random() * 300 + 50;
+
+        pipeTop.className = "pipe";
+        pipeBottom.className = "pipe";
+
+        pipeTop.style.height = pipeHeight + "px";
+        pipeTop.style.top = "0px";
+
+        pipeBottom.style.height =
+            window.innerHeight - pipeHeight - gap + "px";
+        pipeBottom.style.bottom = "0px";
+
+        game.appendChild(pipeTop);
+        game.appendChild(pipeBottom);
+
+        let pipeLeft = window.innerWidth;
+        let scored = false;
+
+
+        let movePipe = setInterval(() => {
+            pipeLeft -= 5;
+            pipeTop.style.left = pipeLeft + "px";
+            pipeBottom.style.left = pipeLeft + "px";
+
+            // collision with pipes
+            if (
+                pipeLeft < 140 && pipeLeft > 80 &&
+                (birdTop < pipeHeight || birdTop > pipeHeight + gap)
+            ) {
+                gameOver();
+            }
+
+            // score
+            if (pipeLeft < 100 && !scored) {
+    score++;
+    scoreText.innerText = score;
+    scored = true;
+}
+
+
+            if (pipeLeft < -60) {
+                pipeTop.remove();
+                pipeBottom.remove();
+                clearInterval(movePipe);
+            }
+        }, 20);
+    }
+
+    setInterval(createPipe, 2000);
+
+    function gameOver() {
+        alert("Game Over! Score: " + score);
+        location.reload();
+    }
+</script>
+
+</body>
+</html>
